@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Tech Blog Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: blogs
+    description: Public blog operations
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,331 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /blogs:
+    get:
+      operationId: getPublishedBlogs
+      tags: [blogs]
+      summary: Get all published blogs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of published blogs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogListResponse"
+
+  /blogs/{slug}:
+    get:
+      operationId: getBlogBySlug
+      tags: [blogs]
+      summary: Get blog by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blog details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+        "404":
+          description: Blog not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Get current admin info
+      responses:
+        "200":
+          description: Admin info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminInfo"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/blogs:
+    get:
+      operationId: adminGetBlogs
+      tags: [admin]
+      summary: Get all blogs (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: All blogs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: adminCreateBlog
+      tags: [admin]
+      summary: Create a new blog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBlogRequest"
+      responses:
+        "201":
+          description: Blog created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/blogs/{id}:
+    get:
+      operationId: adminGetBlogById
+      tags: [admin]
+      summary: Get blog by ID (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      operationId: adminUpdateBlog
+      tags: [admin]
+      summary: Update a blog
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBlogRequest"
+      responses:
+        "200":
+          description: Blog updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: adminDeleteBlog
+      tags: [admin]
+      summary: Delete a blog
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/blogs/{id}/publish:
+    patch:
+      operationId: adminTogglePublish
+      tags: [admin]
+      summary: Toggle blog publish status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TogglePublishRequest"
+      responses:
+        "200":
+          description: Publish status toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/upload:
+    post:
+      operationId: adminUploadImage
+      tags: [admin]
+      summary: Upload cover image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Upload successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/tags:
+    get:
+      operationId: adminGetTags
+      tags: [admin]
+      summary: Get all unique tags
+      responses:
+        "200":
+          description: All tags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagsResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +361,204 @@ components:
       required:
         - status
 
+    Blog:
+      type: object
+      properties:
+        blogId:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type: string
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        coverImage:
+          type: string
+          nullable: true
+        isPublished:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+        updatedDate:
+          type: string
+          format: date-time
+        viewCount:
+          type: integer
+      required:
+        - blogId
+        - title
+        - slug
+        - shortDescription
+        - content
+        - tags
+        - author
+        - isPublished
+        - createdDate
+        - updatedDate
+        - viewCount
+
+    BlogListResponse:
+      type: object
+      properties:
+        blogs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Blog"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - blogs
+        - total
+        - page
+        - limit
+        - totalPages
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        admin:
+          $ref: "#/components/schemas/AdminInfo"
+      required:
+        - success
+        - message
+
+    AdminInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+      required:
+        - id
+        - username
+
+    CreateBlogRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type: string
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        coverImage:
+          type: string
+          nullable: true
+        isPublished:
+          type: boolean
+      required:
+        - title
+        - shortDescription
+        - content
+        - tags
+        - author
+
+    UpdateBlogRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type: string
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        author:
+          type: string
+        coverImage:
+          type: string
+          nullable: true
+        isPublished:
+          type: boolean
+
+    TogglePublishRequest:
+      type: object
+      properties:
+        isPublished:
+          type: boolean
+      required:
+        - isPublished
+
+    UploadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    TagsResponse:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - tags
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

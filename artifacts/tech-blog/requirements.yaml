@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For page transitions and smooth UI animations"
+  "date-fns": "For elegant date formatting"
+  "react-hook-form": "For form state management"
+  "@hookform/resolvers": "For Zod schema validation in forms"
+  "react-markdown": "For rendering blog content"
+  "remark-gfm": "For markdown tables and strikethrough support"
+  "@tailwindcss/typography": "For styling rendered markdown content"
+
+images:
+  - path: "artifacts/tech-blog/public/images/tech-blog-logo.png"
+    description: "Minimalist geometric logo mark in deep blue and indigo on transparent background, representing a high-end technology engineering blog"
+    aspect_ratio: "1:1"
+
+notes:
+  - Expects wouter for routing
+  - Assumes lucide-react is available for icons
+  - Assumes shadcn UI toaster hook is available at @/hooks/use-toast
+  - Uses @workspace/api-client-react for generated React Query hooks

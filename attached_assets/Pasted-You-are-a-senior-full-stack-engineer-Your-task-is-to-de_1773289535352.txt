@@ -1,0 +1,201 @@
+You are a senior full-stack engineer.
+
+Your task is to design and implement a **Technology Question-Answer Blog Platform** with an Admin panel and User reading interface.
+
+The goal is to build a simple but scalable platform where an admin can publish technology blogs and users can read them.
+
+Technology Stack
+
+Frontend: Angular (latest version)
+Backend: .NET Web API
+Database: MySQL
+Database Access: Dapper
+Architecture: Controller → Service → Repository
+
+Project Requirements
+
+There are two types of users in the system:
+
+1. Admin
+2. Readers (Public users)
+
+Readers do not need authentication. They can simply view blogs.
+
+Admin must have a login to manage blogs.
+
+Features
+
+Admin Panel
+
+Admin should be able to:
+
+* Login securely
+* Create new blog posts
+* Edit blog posts
+* Delete blog posts
+* Publish or unpublish blogs
+* View list of all blogs
+* Add blog title, description, tags, and content
+* Upload a cover image for the blog
+
+Each blog should contain:
+
+* BlogId
+* Title
+* Slug (SEO friendly URL)
+* ShortDescription
+* Content (HTML or markdown)
+* Tags
+* Author
+* CoverImage
+* CreatedDate
+* UpdatedDate
+* IsPublished
+
+Reader Side (Public Website)
+
+Users should be able to:
+
+* View all published blogs
+* View blog details
+* Search blogs by title
+* Filter blogs by tags
+* See latest blogs
+* Read blog content
+
+The blog detail page URL should look like:
+
+/blog/angular-routing-guide
+
+Backend API Design
+
+Create the following APIs:
+
+GET /api/blogs
+Returns list of published blogs
+
+GET /api/blogs/{slug}
+Returns full blog details
+
+POST /api/admin/blog
+Create new blog
+
+PUT /api/admin/blog/{id}
+Update blog
+
+DELETE /api/admin/blog/{id}
+Delete blog
+
+POST /api/admin/login
+Admin authentication
+
+Database Design
+
+Create a table named blogs with the following columns:
+
+blogs
+
+* blog_id (primary key)
+* title
+* slug
+* short_description
+* content
+* tags
+* author
+* cover_image
+* is_published
+* created_date
+* updated_date
+
+Use MySQL for storage.
+
+Backend Implementation
+
+Use a clean layered architecture:
+
+Controllers
+Services
+Repositories
+
+Repository layer must use Dapper to interact with MySQL.
+
+Frontend Implementation (Angular)
+
+Create the following pages:
+
+Public pages:
+
+* Home page (latest blogs)
+* Blog listing page
+* Blog detail page
+* Search page
+
+Admin pages:
+
+* Admin login
+* Admin dashboard
+* Blog management page
+* Blog create/edit page
+
+Angular Components
+
+Public Components:
+
+* blog-list
+* blog-detail
+* blog-search
+
+Admin Components:
+
+* admin-login
+* admin-dashboard
+* blog-editor
+* blog-list-admin
+
+Use Angular routing to separate public and admin routes.
+
+UI Guidelines
+
+The UI should be clean and simple like a technology blog platform.
+
+Blog cards should display:
+
+* title
+* short description
+* tags
+* publish date
+* read more button
+
+Performance Considerations
+
+Use pagination for blog listing.
+
+Do not load full blog content on the list page.
+
+Load full content only when user opens blog details.
+
+Security
+
+Admin APIs must require authentication.
+
+Public blog APIs should only return published blogs.
+
+Optional Enhancements
+
+If possible, include:
+
+* Markdown editor for writing blogs
+* Tag filtering
+* SEO friendly URLs
+* View count for blogs
+
+Final Output
+
+Provide complete code for:
+
+Angular frontend
+.NET Web API backend
+MySQL database schema
+
+The system must be fully functional and not use static or hardcoded data.
+All blogs must be stored and fetched from the database dynamically.
